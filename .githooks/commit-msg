@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+COMMIT_MSG_FILE=$1
+COMMIT_MSG=$(cat "$COMMIT_MSG_FILE" | head -n 1)
+
+PATTERN="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_-]+\))?!?:\ .+"
+
+if ! [[ "$COMMIT_MSG" =~ $PATTERN ]]; then
+  echo ""
+  echo "🚨 ERRO: Mensagem de commit fora do padrão!"
+  echo "------------------------------------------------------"
+  echo "Sua mensagem : '$COMMIT_MSG'"
+  echo ""
+  echo "O projeto exige o padrão Conventional Commits."
+  echo "Formato      : tipo(escopo-opcional): descrição curta"
+  echo ""
+  echo "Tipos válidos: feat, fix, docs, refactor, test, chore, ci"
+  echo ""
+  echo "Exemplos válidos:"
+  echo "  ✅ feat: adiciona nova regra no makefile"
+  echo "  ✅ feat(tools): adiciona suporte para criptografia de slices"
+  echo "  ✅ fix: remove quebra de linha indevida"
+  echo "  ✅ refactor(api): melhora o metodo decryptObject"
+  echo ""
+  echo "Atenção aos parênteses! Eles envolvem o ESCOPO, não o tipo."
+  echo "  ❌ Errado: (feat): initial commit"
+  echo "  ❌ Errado: Update .gitlab-ci.yml"
+  echo "------------------------------------------------------"
+  exit 1
+fi
