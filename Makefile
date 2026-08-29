@@ -99,24 +99,16 @@ fmt:
 build:
 	@mkdir -p $(DIST_DIR)
 	@echo "📦 Compilando binário nativo para $(DIST_DIR)/$(NAME)..."
-	@go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME) cmd/main.go
+	@CGO_ENABLED=1 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME) cmd/main.go
 	@echo "✅ Sucesso! Executável: $(DIST_DIR)/$(NAME)"
 
 build-all:
-	@mkdir -p $(DIST_DIR)
-	@echo "📦 Compilando para múltiplos sistemas operacionais (paralelo)..."
-	@CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME)-linux-amd64 cmd/main.go & \
-	 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME)-linux-arm64 cmd/main.go & \
-	 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME)-darwin-amd64 cmd/main.go & \
-	 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME)-darwin-arm64 cmd/main.go & \
-	 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -o $(DIST_DIR)/$(NAME)-windows-amd64.exe cmd/main.go & \
-	 wait
-	@echo "🔒 Gerando checksums SHA256..."
-	@cd $(DIST_DIR) && sha256sum * > checksums.txt 2>/dev/null || shasum -a 256 * > checksums.txt
-	@echo "✅ Binários e checksums.txt gerados com sucesso em $(DIST_DIR)/"
+	@chmod +x scripts/cross-build.sh
+	@./scripts/cross-build.sh
 
 build-linux-static:
-	@CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X 'main.Version=$(VERSION)'" -a -installsuffix cgo -o $(DIST_DIR)/$(NAME)-linux-amd64-static cmd/main.go
+	@mkdir -p $(DIST_DIR)
+	@CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -extldflags '-static' -X 'main.Version=$(VERSION)'" -a -o $(DIST_DIR)/$(NAME)-linux-amd64-static cmd/main.go
 
 clean:
 	@rm -rf $(DIST_DIR) coverage.out coverage.html
