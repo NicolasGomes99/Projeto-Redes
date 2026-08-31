@@ -58,7 +58,7 @@ func TestImprimirTabela(t *testing.T) {
 
 func TestRun_ErrorDB(t *testing.T) {
 	var buf bytes.Buffer
-	code := run(context.Background(), &buf, "file:/invalido?mode=ro", true, false)
+	code := run(context.Background(), &buf, "file:/invalido?mode=ro", true, false, "")
 	if code != 1 {
 		t.Errorf("Esperado código 1 ao falhar no banco, recebido %d", code)
 	}
@@ -69,7 +69,7 @@ func TestRun_GracefulShutdown(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	code := run(ctx, &buf, ":memory:", false, false)
+	code := run(ctx, &buf, ":memory:", false, false, "")
 	if code != 0 {
 		t.Errorf("Esperado código 0 no shutdown imediato, recebido %d", code)
 	}

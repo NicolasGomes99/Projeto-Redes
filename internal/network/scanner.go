@@ -2,6 +2,7 @@ package network
 
 import (
 	"context"
+	"log/slog"
 	"net"
 	"os"
 	"runtime"
@@ -133,6 +134,7 @@ func ScanCore(parentCtx context.Context, handle PacketHandle, iface *net.Interfa
 
 						mu.Lock()
 						if _, exists := found[ip]; !exists {
+							slog.Warn(" PACOTE INTER-VLAN INTERCEPTADO ", "IP_Alvo", ip, "MAC_Roteador", mac, "TTL_Lido", ipHeader.TTL)
 							macObj, _ := net.ParseMAC(mac)
 							found[ip] = &models.Dispositivo{
 								IP: ip, MAC: mac, Vendor: oui.ObterVendor(macObj),

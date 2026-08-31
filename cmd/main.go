@@ -31,6 +31,7 @@ func main() {
 
 	passive := flag.Bool("passive", false, "Habilita varredura passiva (modo sniffer stealth sem enviar pacotes)")
 	webPort := flag.String("web", "8080", "Porta para hospedar o Web Dashboard (0 para desativar)")
+	targetCIDR := flag.String("target", "", "Força o escaneamento de um CIDR específico (ex: 192.168.33.0/24) em vez da rede local")
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -40,11 +41,11 @@ func main() {
 		go web.StartServer(ctx, *webPort)
 	}
 
-	code := run(ctx, os.Stdout, "./data/argos.db?_journal_mode=WAL&_busy_timeout=5000", false, *passive)
+	code := run(ctx, os.Stdout, "./data/argos.db?_journal_mode=WAL&_busy_timeout=5000", false, *passive, *targetCIDR)
 	os.Exit(code)
 }
 
-func run(ctx context.Context, out io.Writer, dsn string, runOnce bool, passive bool) int {
+func run(ctx context.Context, out io.Writer, dsn string, runOnce bool, passive bool, targetCIDR string) int {
 	// 1. Inicializa o Banco
 	database, err := db.InicializarDB(dsn)
 	if err != nil {
@@ -71,6 +72,11 @@ func run(ctx context.Context, out io.Writer, dsn string, runOnce bool, passive b
 		if err != nil {
 			slog.Error("Não foi possível detectar rede ativa", "erro", err)
 			return 1
+		}
+
+		if targetCIDR != "" {
+			slog.Warn("OVERRIDE DE REDE ATIVADO", "novo_alvo", targetCIDR)
+			cidr = targetCIDR
 		}
 
 		var dispositivos []*models.Dispositivo
